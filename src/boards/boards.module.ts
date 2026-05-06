@@ -3,6 +3,7 @@ import { BoardsController } from './boards.controller';
 import { BoardsService } from './boards.service';
 import { Board } from './board.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from 'src/auth/auth.module';
 
 /* BoardsModule 안에는
    BoardsController랑 BoardsService가 있어
@@ -10,7 +11,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Board])
+    TypeOrmModule.forFeature([Board]),
+    AuthModule
   ],
   controllers: [BoardsController],
   providers: [BoardsService]

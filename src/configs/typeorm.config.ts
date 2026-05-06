@@ -5,14 +5,15 @@
   만들고 난뒤 app.module에 등록시켜줘야 함*/
 
 import { TypeOrmModuleOptions } from "@nestjs/typeorm";
+import config from 'config';
 
 export const typeORMConfig: TypeOrmModuleOptions = {
     type: 'postgres',
     host: 'localhost',
-    port: 5432,
+    port: 5433,
     username: 'postgres',
-    password: 'postgres',
+    password: '1234',
     database: 'board.app',
-    entities: [__dirname + '/../**/*.entity.{js,ts}'], //엔티티파일 알아서 긁어와
+    autoLoadEntities: true, // 이 줄을 추가하세요!
     synchronize: true
 }

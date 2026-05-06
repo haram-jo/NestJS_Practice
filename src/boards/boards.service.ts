@@ -9,10 +9,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 @Injectable()
 export class BoardsService {
 
+    //최신 방식 - 직접 주입
+    //constuctor
+    // private(boardRepository : BoardRepository) {}
+
     constructor(
         @InjectRepository(Board) // 엔티티 주입
         private boardRepository: Repository<Board>, // 기본 Repository 타입을 사용
     ) { }
+
 
     // 아이디로 게시물 찾기 메서드
     async getBoardById(id: number): Promise<Board> {
@@ -26,12 +31,13 @@ export class BoardsService {
     }
 
     //게시물 생성 메서드
-    async createBoard(createBoardDto: CreateBoardDto): Promise<Board> {
+    async createBoard(createBoardDto: CreateBoardDto, user): Promise<Board> {
         const { title, description } = createBoardDto;
         const board = this.boardRepository.create({
             title,
             description,
-            status: BoardStatus.PUBLIC
+            status: BoardStatus.PUBLIC,
+            user
         })
 
         await this.boardRepository.save(board); //DB에 저장 
@@ -39,8 +45,8 @@ export class BoardsService {
     }
 
     //게시물 삭제 메서드
-    async deleteBoard(id: number): Promise<void> {
-        const result = await this.boardRepository.delete(id);
+    async deleteBoard(id: number, user): Promise<void> {
+        const result = await this.boardRepository.delete({ id, user });
 
         if (result.affected == 0) {
             throw new NotFoundException(`Can't find Board with id ${id}`);
@@ -61,9 +67,14 @@ export class BoardsService {
     }
 
     //모든 게시물 가져오기
-    async getAllBoards(): Promise<Board[]> {
-        return this.boardRepository.find();
+    async getAllBoards(
+        user
+    ): Promise<Board[]> {
+        const query = this.boardRepository.createQueryBuilder('board');
+        query.where('board.userId = :userId', { userId: user.id }); //board table & 변수의 userId 일치 확인
+        const boards = await query.getMany();
 
+        return boards;
     }
 
 }

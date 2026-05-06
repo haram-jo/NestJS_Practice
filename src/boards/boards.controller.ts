@@ -1,20 +1,27 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Logger, Param, ParseIntPipe, Patch, Post, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
 import { BoardsService } from './boards.service';
 import type { BoardStatus } from './board-status.enum';
 import { CreateBoardDto } from './dto/create-board.dto';
 import { BoardStatusValidationPipe } from './pipes/board-status-validation-pipe';
 import { Board } from './board.entity';
+import { AuthGuard } from '@nestjs/passport';
+import { GetUser } from 'src/auth/get-user.decorator';
 
 @Controller('boards')
+@UseGuards(AuthGuard())
 export class BoardsController {
+
+    //로거 찍기위한 객체 생성
+    private logger = new Logger('BoardsController');
     //생성자 주입
     constructor(private boardsService: BoardsService) { }
 
     //게시물 생성 메서드
     @Post()
     @UsePipes(ValidationPipe)
-    createBoard(@Body() createBoardDto: CreateBoardDto): Promise<Board> {
-        return this.boardsService.createBoard(createBoardDto);
+    createBoard(@Body() createBoardDto: CreateBoardDto,
+        @GetUser() user): Promise<Board> {
+        return this.boardsService.createBoard(createBoardDto, user);
 
     }
 
@@ -26,8 +33,9 @@ export class BoardsController {
 
     //게시물 삭제 메서드
     @Delete('/:id')
-    deleteBoard(@Param('id', ParseIntPipe) id: number): Promise<void> {
-        return this.boardsService.deleteBoard(id);
+    deleteBoard(@Param('id', ParseIntPipe) id: number,
+        @GetUser() user): Promise<void> {
+        return this.boardsService.deleteBoard(id, user);
     }
 
     //게시물 상태 업데이트
@@ -41,8 +49,11 @@ export class BoardsController {
 
     //모든 게시물 가져오는 메서드
     @Get()
-    getAllBoard(): Promise<Board[]> {
-        return this.boardsService.getAllBoards();
+    getAllBoard(
+        @GetUser() user
+    ): Promise<Board[]> {
+        this.logger.verbose(`User ${user.username} trying to get all boards`);
+        return this.boardsService.getAllBoards(user);
 
     }
 }
